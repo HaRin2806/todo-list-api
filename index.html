@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Todo List API</title>
+        <style>
+            body { font-family: Arial, Helvetica, sans-serif; max-width: 500px; margin: 50px auto;}
+            .todo-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #ccc;}
+            .completed { text-decoration: line-through; color: gray}
+        </style>
+    </head>
+    <body>
+        <h2>Danh sách công việc của tôi</h2>
+
+        <div>
+            <input type="text" id="taskInput" placeholder="Nhaapk công việc mới...">
+            <button onclick="addTask()">Thêm</button>
+        </div>
+
+        <div id="todoList"></div>
+
+        <script>
+            const API_URL = "http://localhost:8000/todos";
+
+            async function fetchTodos() {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const listDiv = document.getElementById("todoList");
+                listDiv.innerHTML = "";
+
+                data.data.forEach(task => {
+                    const isCompleted = task.completed ? "checked" : "";
+                    const textClass = task.completed ? "completed" : "";
+
+                    listDiv.innerHTML += `
+                        <div class="todo-item">
+                            <div>
+                                <input type="checkbox" ${isCompleted} onclick="toggleTask(${task.id}), ${!task.completed}">
+                                <span class="${textClass}">${task.title}</span>
+                            </div>
+                            <button onclick="deleteTask(${task.id})" style="color: red;">Xóa</button>
+                        </div>
+                    `;
+                });
+            }
+
+            async function addTask() {
+                const input = document.getElementById("taskInput");
+                if (!input.value) return alert("Vui lòng nhập tên công việc");
+
+                await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json"},
+                    body: JSON.stringify({ title: input.value})
+                });
+                input.value = "";
+                fetchTodos();
+            }
+
+            async function toggleTask(id, completed) {
+                await fetcj(`${API_URL}/${id}?completed=${completed}`, {method: "PUT"});
+                fetchTodos();
+            }
+
+            async function deleteTask(id) {
+                await fetch(`${API_URL}/${id}`, {method: "DELETE"});
+                fetchTodos();
+            }
+
+            fetchTodos();
+        </script>
+    </body>
+</html>
